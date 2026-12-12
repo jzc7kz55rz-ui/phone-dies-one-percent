@@ -1,25 +1,26 @@
-import os
+"""Send one last joke before the battery gives up."""
 
-ENTRY = "At 1%, my phone becomes a hospice patient with one wish: let me send 'omw' before the charger across the room becomes a rumor."
-MAX_CHARS = 140  # the gate accepts 1..140 characters
+from pathlib import Path
+
+LAST_WORDS = "At 1%, my phone becomes a hospice patient with one wish: let me send 'omw' before the charger across the room becomes a rumor."
+LIMIT = 140
 
 
-def entry_text():
-    text = ENTRY.strip()
-    assert 1 <= len(text) <= MAX_CHARS, "entry must fit the gate"
+def checked_words():
+    text = LAST_WORDS.strip()
+    if not 1 <= len(text) <= LIMIT:
+        raise ValueError("last words must fit the gate")
     return text
 
 
-def main():
-    out_dir = "/output"
+def send():
+    inbox = Path("/output/entry.txt")
     try:
-        os.makedirs(out_dir, exist_ok=True)
-        path = os.path.join(out_dir, "entry.txt")
+        inbox.parent.mkdir(parents=True, exist_ok=True)
     except OSError:
-        path = "entry.txt"
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(entry_text())
+        inbox = Path("entry.txt")
+    inbox.write_text(checked_words(), encoding="utf-8")
 
 
 if __name__ == "__main__":
-    main()
+    send()
